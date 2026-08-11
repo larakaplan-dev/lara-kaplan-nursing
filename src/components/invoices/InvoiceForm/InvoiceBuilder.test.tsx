@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { InvoiceBuilder, isInvoiceableServiceCategory } from '@/components/invoices/InvoiceForm'
+import { InvoiceBuilder } from '@/components/invoices/InvoiceForm'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -89,22 +89,27 @@ describe('InvoiceBuilder — service line price', () => {
   })
 })
 
-describe('isInvoiceableServiceCategory', () => {
-  it('matches the canonical lowercase categories', () => {
-    expect(isInvoiceableServiceCategory('consultation')).toBe(true)
-    expect(isInvoiceableServiceCategory('immunisation')).toBe(true)
-  })
+describe('InvoiceBuilder — service code dropdown', () => {
+  it('lists every procedure code regardless of category', async () => {
+    const user = userEvent.setup()
+    const codes = [
+      { code: '88005', description: 'Consultation 5-15 min', price_cents: 12270, category: 'consultation' },
+      { code: '88020', description: 'Specimen Collection', price_cents: 5000, category: 'Consult Add on' },
+      { code: '88454', description: 'Vaccine supply (Sec 22A permit)', price_cents: 3000, category: 'vaccine' },
+    ]
+    global.fetch = makeFetchMock(codes) as typeof global.fetch
+    renderBuilder()
 
-  it('matches regardless of case or surrounding whitespace', () => {
-    // Real production data has "Consultation" and "Immunisation" (capitalized)
-    // entered via the free-text admin category field — these must still match.
-    expect(isInvoiceableServiceCategory('Consultation')).toBe(true)
-    expect(isInvoiceableServiceCategory('Immunisation')).toBe(true)
-    expect(isInvoiceableServiceCategory('  consultation  ')).toBe(true)
-  })
+    const [addService] = await screen.findAllByRole('button', { name: /^add$/i })
+    await user.click(addService)
 
-  it('rejects unrelated categories', () => {
-    expect(isInvoiceableServiceCategory('vaccine')).toBe(false)
-    expect(isInvoiceableServiceCategory('clinic consultation')).toBe(false)
+    const comboboxes = screen.getAllByRole('combobox')
+    const codeSelect = comboboxes.find(el => el.textContent?.includes(codes[0].code))
+    if (!codeSelect) throw new Error('No enabled combobox found for the service code select')
+    await user.click(codeSelect)
+
+    for (const c of codes) {
+      expect(await screen.findByRole('option', { name: new RegExp(c.code) })).toBeInTheDocument()
+    }
   })
 })
