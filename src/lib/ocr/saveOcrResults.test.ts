@@ -130,6 +130,10 @@ describe('saveOcrResults', () => {
 
     expect(fetch).toHaveBeenCalledTimes(3)
     expect(fetch.mock.calls[2][0]).toBe(`/api/patients/${PATIENT_ID}/vaccinations`)
+    // Historical imports must never draw from live Vaccine Lot stock.
+    const vaxBody = JSON.parse((fetch.mock.calls[2][1] as RequestInit).body as string)
+    expect(vaxBody.ocr_imported).toBe(true)
+    expect(vaxBody).not.toHaveProperty('vaccine_lot_id')
   })
 
   it('throws when parent creation fails', async () => {

@@ -7,15 +7,17 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import type { VaccineCatalog } from '@/types'
+import type { VaccineCatalog, VaccineLot } from '@/types'
 
 type Props = {
-  onReceived: () => void
+  onReceived: (lot: VaccineLot) => void
   onCancel: () => void
+  /** Pre-selects the vaccine, e.g. when receiving stock from the vaccination dialog. */
+  defaultVaccineId?: string
 }
 
-export function ReceiveLotForm({ onReceived, onCancel }: Props) {
-  const [vaccineId, setVaccineId] = useState('')
+export function ReceiveLotForm({ onReceived, onCancel, defaultVaccineId }: Props) {
+  const [vaccineId, setVaccineId] = useState(defaultVaccineId ?? '')
   const [batchNumber, setBatchNumber] = useState('')
   const [expiryDate, setExpiryDate] = useState('')
   const [doses, setDoses] = useState('')
@@ -42,12 +44,12 @@ export function ReceiveLotForm({ onReceived, onCancel }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ vaccine_id: vaccineId, batch_number: batchNumber.trim(), expiry_date: expiryDate, quantity }),
       })
+      const json = await res.json().catch(() => ({}))
       if (!res.ok) {
-        const json = await res.json().catch(() => ({}))
         setError(typeof json.error === 'string' ? json.error : 'Could not receive lot')
         return
       }
-      onReceived()
+      onReceived(json.lot as VaccineLot)
     } finally {
       setSaving(false)
     }

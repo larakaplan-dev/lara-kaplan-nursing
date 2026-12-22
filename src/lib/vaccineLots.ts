@@ -37,3 +37,16 @@ export function lotStatus(lot: LotStatusInput, today: string): LotStatus {
 
   return { state, lowStock, expiringSoon }
 }
+
+export type LotAvailability = 'usable' | 'expired' | 'empty' | 'inactive'
+
+/**
+ * Whether a lot can supply a Vaccination given on `administeredDate`.
+ * A lot is expired only if its expiry date is before the administered date.
+ */
+export function lotAvailability(lot: LotStatusInput, administeredDate: string): LotAvailability {
+  if (!lot.active) return 'inactive'
+  if (lot.remaining_quantity <= 0) return 'empty'
+  if (lot.expiry_date < administeredDate) return 'expired'
+  return 'usable'
+}

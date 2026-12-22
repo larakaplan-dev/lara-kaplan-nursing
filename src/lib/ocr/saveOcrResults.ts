@@ -102,6 +102,7 @@ export async function saveOcrResults({
         administered_date: vax.administered_date,
         batch_number: vax.batch_number || null,
         site: vax.site || null,
+        ocr_imported: true,
       }),
     })
   }

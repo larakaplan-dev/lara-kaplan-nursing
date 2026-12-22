@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { lotStatus } from './vaccineLots'
+import { lotStatus, lotAvailability } from './vaccineLots'
 
 const TODAY = '2026-12-22'
 
@@ -29,5 +29,23 @@ describe('lotStatus', () => {
     // 2026-12-22 + 30 days = 2027-01-21
     expect(lotStatus(lot({ expiry_date: '2027-01-21' }), TODAY).expiringSoon).toBe(true)
     expect(lotStatus(lot({ expiry_date: '2027-01-22' }), TODAY).expiringSoon).toBe(false)
+  })
+})
+
+describe('lotAvailability', () => {
+  it('allows a lot with doses that has not expired by the administered date', () => {
+    expect(lotAvailability(lot({ remaining_quantity: 1, expiry_date: '2027-01-31' }), '2027-01-31')).toBe('usable')
+  })
+
+  it('blocks a lot that expired before the administered date', () => {
+    expect(lotAvailability(lot({ expiry_date: '2027-01-30' }), '2027-01-31')).toBe('expired')
+  })
+
+  it('blocks a lot with no remaining doses', () => {
+    expect(lotAvailability(lot({ remaining_quantity: 0 }), '2026-12-22')).toBe('empty')
+  })
+
+  it('blocks a lot that has been deactivated', () => {
+    expect(lotAvailability(lot({ active: false }), '2026-12-22')).toBe('inactive')
   })
 })

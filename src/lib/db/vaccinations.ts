@@ -24,6 +24,20 @@ export function createVaccinationRecord(patientId: string, input: CreateVaccinat
     .single()
 }
 
+/** Practice Vaccination: inserts the record and draws one dose from the lot atomically. */
+export function recordPracticeVaccination(patientId: string, lotId: string, record: object) {
+  return createAdminClient()
+    .rpc('record_practice_vaccination', { p_patient_id: patientId, p_lot_id: lotId, p_record: record })
+    .single<VaccinationRecord>()
+}
+
+/** Edits fields and moves the Vaccination to `lotId` (null releases its lot) in one transaction. */
+export function updateVaccinationWithLot(patientId: string, recordId: string, fields: object, lotId: string | null) {
+  return createAdminClient()
+    .rpc('update_vaccination', { p_patient_id: patientId, p_record_id: recordId, p_fields: fields, p_lot_id: lotId })
+    .single<VaccinationRecord>()
+}
+
 export function updateVaccinationRecord(patientId: string, recordId: string, input: UpdateVaccinationInput) {
   return createAdminClient()
     .from('vaccination_records')
@@ -34,6 +48,7 @@ export function updateVaccinationRecord(patientId: string, recordId: string, inp
     .single()
 }
 
+/** Blocks billed Vaccinations (LK005); otherwise returns any lot dose and deletes, atomically. */
 export function deleteVaccinationRecord(recordId: string) {
-  return createAdminClient().from('vaccination_records').delete().eq('id', recordId)
+  return createAdminClient().rpc('delete_vaccination', { p_record_id: recordId })
 }

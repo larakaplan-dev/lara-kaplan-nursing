@@ -106,6 +106,9 @@ export interface VaccinationRecord {
   price_cents: number | null
   administered_by_third_party: boolean
   third_party_notes: string | null
+  /** Set for practice Vaccinations drawn from stock; null for third-party, OCR-imported and legacy records. */
+  vaccine_lot_id: string | null
+  ocr_imported: boolean
   created_at: string
 }
 
