@@ -109,6 +109,42 @@ export interface VaccinationRecord {
   created_at: string
 }
 
+export interface VaccineLot {
+  id: string
+  vaccine_id: string
+  batch_number: string
+  expiry_date: string
+  initial_quantity: number
+  remaining_quantity: number
+  active: boolean
+  created_at: string
+  updated_at: string
+}
+
+/** A lot as returned by GET /api/vaccine-lots. */
+export type VaccineLotWithStatus = VaccineLot & {
+  vaccine_name: string | null
+  status: {
+    state: 'active' | 'depleted' | 'expired'
+    lowStock: boolean
+    expiringSoon: boolean
+  }
+}
+
+export type StockMovementType =
+  | 'receive' | 'administer' | 'reverse'
+  | 'wastage' | 'expired_write_off' | 'adjustment'
+
+export interface StockMovement {
+  id: string
+  lot_id: string
+  vaccination_record_id: string | null
+  movement_type: StockMovementType
+  quantity_delta: number
+  reason: string | null
+  created_at: string
+}
+
 export interface ProcedureCode {
   id: string
   code: string
