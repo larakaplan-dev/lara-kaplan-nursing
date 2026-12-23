@@ -11,6 +11,7 @@ import { InvoiceBuilder } from '@/components/invoices/InvoiceForm'
 function NewInvoiceContent() {
   const searchParams = useSearchParams()
   const preselectedPatientId = searchParams.get('patient') || undefined
+  const billUnbilled = searchParams.get('billUnbilled') === '1'
 
   return (
     <div>
@@ -22,7 +23,10 @@ function NewInvoiceContent() {
           </Button>
         }
       />
-      <InvoiceBuilder preselectedPatientId={preselectedPatientId} />
+      <InvoiceBuilder
+        preselectedPatientId={preselectedPatientId}
+        billUnbilledForPatientId={billUnbilled ? preselectedPatientId : undefined}
+      />
     </div>
   )
 }

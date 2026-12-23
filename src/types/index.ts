@@ -110,6 +110,8 @@ export interface VaccinationRecord {
   vaccine_lot_id: string | null
   ocr_imported: boolean
   created_at: string
+  /** Invoice this Vaccination is billed on; null when unbilled. Set by the patient vaccinations GET. */
+  invoice_id?: string | null
 }
 
 export interface VaccineLot {
@@ -156,9 +158,11 @@ export interface ProcedureCode {
   category: string
 }
 
+export type PaymentMethod = 'EFT / Card' | 'Cash' | 'Cash at Clinic'
+
 export interface Invoice {
   id: string
-  patient_id: string
+  patient_id: string | null
   parent_id: string | null
   invoice_number: string
   invoice_date: string
@@ -173,6 +177,7 @@ export interface Invoice {
   grand_total_cents: number
   status: 'draft' | 'sent' | 'paid'
   paid_at: string | null
+  payment_method: PaymentMethod | null
   notes: string | null
   created_at: string
   updated_at: string
@@ -183,6 +188,9 @@ export interface Invoice {
 export interface InvoiceServiceLine {
   id: string
   invoice_id: string
+  patient_id: string | null
+  /** Resolved server-side for display; not a column. */
+  patient_name?: string | null
   service_date: string
   description: string
   icd10_code: string | null
@@ -196,6 +204,8 @@ export interface InvoiceServiceLine {
 export interface InvoiceVaccineLine {
   id: string
   invoice_id: string
+  patient_id: string | null
+  patient_name?: string | null
   vaccination_record_id: string | null
   vaccine_date: string
   tariff_code: string
@@ -274,6 +284,10 @@ export type InvoiceServiceLineForm = {
   procedure_code: string
   unit_price_cents: number
   quantity: number
+  /** Patient this line is attributed to; null/absent for parent-only services. */
+  patient_id?: string | null
+  /** Display name resolved by the caller, used for PDF per-line attribution. */
+  patient_name?: string | null
 }
 
 export type InvoiceVaccineLineForm = {
@@ -285,6 +299,8 @@ export type InvoiceVaccineLineForm = {
   unit_price_cents: number
   quantity: number
   vaccination_record_id?: string
+  patient_id?: string | null
+  patient_name?: string | null
 }
 
 export interface InvoicePDFData {
@@ -303,6 +319,9 @@ export interface InvoicePDFData {
   grandTotalCents: number
   isPaid: boolean
   paidAt: string | null
+  paymentMethod?: PaymentMethod | null
+  /** Distinct patients billed. Undefined is treated as a single-patient (legacy) invoice. */
+  patientCount?: number
 }
 
 export interface MilestoneRecord {

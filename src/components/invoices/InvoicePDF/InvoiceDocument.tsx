@@ -66,6 +66,8 @@ function formatDate(d: string | null | undefined) {
 }
 
 export function InvoiceDocument({ data }: { data: InvoicePDFData }) {
+  const patientCount = data.patientCount ?? 1
+  const showLinePatient = patientCount > 1
   return (
     <Document>
       <Page size="A4" style={s.page}>
@@ -96,9 +98,9 @@ export function InvoiceDocument({ data }: { data: InvoicePDFData }) {
         {/* Patient Info */}
         <View style={s.patientSection}>
           <View style={s.patientBlock}>
-            <Text style={s.sectionLabel}>Patient</Text>
+            <Text style={s.sectionLabel}>{patientCount === 1 ? 'Patient' : 'Account Holder'}</Text>
             <Text style={s.patientName}>{data.patientName}</Text>
-            {data.patientDob && <Text style={s.detail}>Date of Birth: {formatDate(data.patientDob)}</Text>}
+            {patientCount === 1 && data.patientDob && <Text style={s.detail}>Date of Birth: {formatDate(data.patientDob)}</Text>}
           </View>
           <View style={[s.patientBlock, { alignItems: 'flex-end' }]}>
             <Text style={s.sectionLabel}>Medical Aid</Text>
@@ -115,6 +117,7 @@ export function InvoiceDocument({ data }: { data: InvoicePDFData }) {
             <Text style={s.tableTitle}>Consultation Services</Text>
             <View style={s.tableHeader}>
               <Text style={[s.tableHeaderText, { width: '15%' }]}>Date</Text>
+              {showLinePatient && <Text style={[s.tableHeaderText, { width: '16%' }]}>Patient</Text>}
               <Text style={[s.tableHeaderText, { flex: 1 }]}>Description</Text>
               <Text style={[s.tableHeaderText, { width: '12%' }]}>ICD-10</Text>
               <Text style={[s.tableHeaderText, { width: '12%' }]}>Code</Text>
@@ -123,6 +126,7 @@ export function InvoiceDocument({ data }: { data: InvoicePDFData }) {
             {data.serviceLines.map((line, i) => (
               <View key={i} style={[s.tableRow, i % 2 === 1 ? s.tableRowAlt : {}]}>
                 <Text style={[s.cell, { width: '15%' }]}>{formatDate(line.service_date)}</Text>
+                {showLinePatient && <Text style={[s.cell, { width: '16%' }]}>{line.patient_name || '—'}</Text>}
                 <Text style={[s.cell, { flex: 1 }]}>{line.description}</Text>
                 <Text style={[s.cell, { width: '12%' }]}>{line.icd10_code || '—'}</Text>
                 <Text style={[s.cell, { width: '12%' }]}>{line.procedure_code}</Text>
@@ -141,6 +145,7 @@ export function InvoiceDocument({ data }: { data: InvoicePDFData }) {
             <View style={s.tableHeader}>
               <Text style={[s.tableHeaderText, { width: '13%' }]}>Date</Text>
               <Text style={[s.tableHeaderText, { width: '10%' }]}>Code</Text>
+              {showLinePatient && <Text style={[s.tableHeaderText, { width: '16%' }]}>Patient</Text>}
               <Text style={[s.tableHeaderText, { flex: 1 }]}>Vaccine</Text>
               <Text style={[s.tableHeaderText, { width: '10%' }]}>ICD-10</Text>
               <Text style={[s.tableHeaderText, { width: '18%' }]}>NAPPI</Text>
@@ -150,6 +155,7 @@ export function InvoiceDocument({ data }: { data: InvoicePDFData }) {
               <View key={i} style={[s.tableRow, i % 2 === 1 ? s.tableRowAlt : {}]}>
                 <Text style={[s.cell, { width: '13%' }]}>{formatDate(line.vaccine_date)}</Text>
                 <Text style={[s.cell, { width: '10%' }]}>{line.tariff_code}</Text>
+                {showLinePatient && <Text style={[s.cell, { width: '16%' }]}>{line.patient_name || '—'}</Text>}
                 <Text style={[s.cell, { flex: 1 }]}>{line.vaccine_name}</Text>
                 <Text style={[s.cell, { width: '10%' }]}>{line.icd10_code || '—'}</Text>
                 <Text style={[s.cell, { width: '18%' }]}>{line.nappi_code || '—'}</Text>
@@ -186,6 +192,12 @@ export function InvoiceDocument({ data }: { data: InvoicePDFData }) {
                 <Text style={s.totalLabel}>Total Paid</Text>
                 <Text style={s.totalValue}>{formatZAR(data.grandTotalCents)}</Text>
               </View>
+              {data.paymentMethod && (
+                <View style={s.totalRow}>
+                  <Text style={s.totalLabel}>Payment Method</Text>
+                  <Text style={s.totalValue}>{data.paymentMethod}</Text>
+                </View>
+              )}
               <View style={s.totalRow}>
                 <Text style={s.grandTotalLabel}>TOTAL DUE</Text>
                 <Text style={s.grandTotalValue}>{formatZAR(0)}</Text>

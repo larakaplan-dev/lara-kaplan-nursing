@@ -1,6 +1,6 @@
 'use client'
 
-import { use } from 'react'
+import { use, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -9,11 +9,11 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { PaymentMethodDialog } from '@/components/invoices/PaymentMethodDialog'
 import { ChevronLeft } from 'lucide-react'
 import { formatZAR, formatDate } from '@/lib/utils'
 import { toast } from 'sonner'
-import type { Invoice } from '@/types'
-import type { InvoicePDFData } from '@/types'
+import type { Invoice, InvoicePDFData, PaymentMethod } from '@/types'
 import { BANKING } from '@/lib/practiceConfig'
 
 const PDFDownloadButton = dynamic(() => import('@/components/invoices/InvoiceForm/PDFDownloadButton'), { ssr: false })
@@ -34,18 +34,41 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
   })
 
   const invoice = data?.invoice
+  const [choosingPaymentMethod, setChoosingPaymentMethod] = useState(false)
 
-  const updateStatus = async (status: string) => {
-    await fetch(`/api/invoices/${id}`, {
+  const updateStatus = async (status: string, paymentMethod?: PaymentMethod) => {
+    const res = await fetch(`/api/invoices/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify(paymentMethod ? { status, payment_method: paymentMethod } : { status }),
     })
+    if (!res.ok) {
+      const json = await res.json().catch(() => null)
+      toast.error(typeof json?.error === 'string' ? json.error : 'Failed to update status')
+      return
+    }
     toast.success(`Status updated to ${status}`)
     queryClient.invalidateQueries({ queryKey: ['invoice', id] })
     queryClient.invalidateQueries({ queryKey: ['invoices-all'] })
     queryClient.invalidateQueries({ queryKey: ['dashboard'] })
   }
+
+  // Paid is all-or-nothing and needs a Payment Method, so it is confirmed in a prompt
+  const handleStatusChange = (status: string) => {
+    if (status === 'paid') setChoosingPaymentMethod(true)
+    else updateStatus(status)
+  }
+
+  const markPaid = async (method: PaymentMethod) => {
+    setChoosingPaymentMethod(false)
+    await updateStatus('paid', method)
+  }
+
+  const linePatientIds = new Set(
+    [...(invoice?.service_lines ?? []), ...(invoice?.vaccine_lines ?? [])].flatMap(l => (l.patient_id ? [l.patient_id] : [])),
+  )
+  const patientCount = linePatientIds.size
+  const showLinePatient = patientCount > 1
 
   const pdfData: InvoicePDFData | null = invoice ? {
     invoiceNumber: invoice.invoice_number,
@@ -63,6 +86,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
       procedure_code: l.procedure_code,
       unit_price_cents: l.unit_price_cents,
       quantity: l.quantity,
+      patient_name: l.patient_name,
     })),
     vaccineLines: (invoice.vaccine_lines || []).map(l => ({
       vaccine_date: l.vaccine_date,
@@ -72,12 +96,15 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
       nappi_code: l.nappi_code || '',
       unit_price_cents: l.unit_price_cents,
       quantity: l.quantity,
+      patient_name: l.patient_name,
     })),
     servicesTotalCents: invoice.services_total_cents,
     vaccinesTotalCents: invoice.vaccines_total_cents,
     grandTotalCents: invoice.grand_total_cents,
     isPaid: invoice.status === 'paid',
     paidAt: invoice.paid_at ?? null,
+    paymentMethod: invoice.payment_method,
+    patientCount,
   } : null
 
   if (isLoading) return <div className="p-6 text-muted-foreground">Loading…</div>
@@ -93,8 +120,13 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
             <Button variant="ghost" size="sm" asChild>
               <Link href="/invoices"><ChevronLeft className="w-4 h-4 mr-1" />Back</Link>
             </Button>
+            {invoice.status === 'draft' && (
+              <Button variant="outline" size="sm" asChild>
+                <Link href={`/invoices/${id}/edit`}>Edit</Link>
+              </Button>
+            )}
             {pdfData && <PDFDownloadButton invoiceData={pdfData} />}
-            <Select value={invoice.status} onValueChange={updateStatus}>
+            <Select value={invoice.status} onValueChange={handleStatusChange}>
               <SelectTrigger className="w-28 h-8 text-xs">
                 <SelectValue />
               </SelectTrigger>
@@ -142,7 +174,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
               <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead><tr className="border-b border-border">
-                  {['Date', 'Description', 'ICD-10', 'Code', 'Amount'].map(h => (
+                  {['Date', ...(showLinePatient ? ['Patient'] : []), 'Description', 'ICD-10', 'Code', 'Amount'].map(h => (
                     <th key={h} className="px-5 py-2 text-left text-xs font-medium text-muted-foreground">{h}</th>
                   ))}
                 </tr></thead>
@@ -150,6 +182,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
                   {invoice.service_lines?.map(l => (
                     <tr key={l.id}>
                       <td className="px-5 py-2.5">{formatDate(l.service_date)}</td>
+                      {showLinePatient && <td className="px-5 py-2.5">{l.patient_name || '—'}</td>}
                       <td className="px-5 py-2.5">{l.description}</td>
                       <td className="px-5 py-2.5 text-muted-foreground">{l.icd10_code || '—'}</td>
                       <td className="px-5 py-2.5 text-muted-foreground">{l.procedure_code}</td>
@@ -173,7 +206,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
               <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead><tr className="border-b border-border">
-                  {['Date', 'Code', 'Vaccine', 'ICD-10', 'NAPPI', 'Amount'].map(h => (
+                  {['Date', ...(showLinePatient ? ['Patient'] : []), 'Code', 'Vaccine', 'ICD-10', 'NAPPI', 'Amount'].map(h => (
                     <th key={h} className="px-5 py-2 text-left text-xs font-medium text-muted-foreground">{h}</th>
                   ))}
                 </tr></thead>
@@ -181,6 +214,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
                   {invoice.vaccine_lines?.map(l => (
                     <tr key={l.id}>
                       <td className="px-5 py-2.5">{formatDate(l.vaccine_date)}</td>
+                      {showLinePatient && <td className="px-5 py-2.5">{l.patient_name || '—'}</td>}
                       <td className="px-5 py-2.5 text-muted-foreground">{l.tariff_code}</td>
                       <td className="px-5 py-2.5 font-medium">{l.vaccine_name}</td>
                       <td className="px-5 py-2.5 text-muted-foreground">{l.icd10_code || '—'}</td>
@@ -213,6 +247,12 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
                   <span className="text-muted-foreground">Total Paid</span>
                   <span>{formatZAR(invoice.grand_total_cents)}</span>
                 </div>
+                {invoice.payment_method && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Payment Method</span>
+                    <span>{invoice.payment_method}</span>
+                  </div>
+                )}
                 <div className="flex justify-between font-bold">
                   <span>Total Due</span><span>{formatZAR(0)}</span>
                 </div>
@@ -224,6 +264,13 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
           </div>
         </div>
       </div>
+
+      <PaymentMethodDialog
+        invoiceNumber={invoice.invoice_number}
+        open={choosingPaymentMethod}
+        onSelect={markPaid}
+        onCancel={() => setChoosingPaymentMethod(false)}
+      />
     </div>
   )
 }
