@@ -16,6 +16,20 @@ export function listVaccinationRecords(patientId: string) {
     .order('administered_date', { ascending: true })
 }
 
+/** Maps each given Vaccination to the invoice it is billed on, if any. */
+export async function getBillingInvoiceIds(vaccinationIds: string[]): Promise<Map<string, string>> {
+  const billed = new Map<string, string>()
+  if (vaccinationIds.length === 0) return billed
+  const { data } = await createAdminClient()
+    .from('invoice_vaccine_lines')
+    .select('vaccination_record_id, invoice_id')
+    .in('vaccination_record_id', vaccinationIds)
+  for (const line of (data ?? []) as { vaccination_record_id: string; invoice_id: string }[]) {
+    billed.set(line.vaccination_record_id, line.invoice_id)
+  }
+  return billed
+}
+
 export function createVaccinationRecord(patientId: string, input: CreateVaccinationInput) {
   return createAdminClient()
     .from('vaccination_records')

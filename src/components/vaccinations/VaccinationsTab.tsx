@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -340,6 +341,9 @@ export function VaccinationsTab({ patientId }: { patientId: string }) {
     }
   }
 
+  // Practice Vaccinations not yet on an invoice (third-party administrations are never billed)
+  const hasUnbilled = records.some(r => !r.administered_by_third_party && !r.invoice_id)
+
   const groupsWithRecords = AGE_GROUPS.filter(g => grouped[g]?.length > 0)
   const emptyGroups = AGE_GROUPS.filter(g => grouped[g]?.length === 0)
 
@@ -348,6 +352,11 @@ export function VaccinationsTab({ patientId }: { patientId: string }) {
       <div className="flex justify-between items-center">
         <h3 className="text-sm font-semibold">Vaccination Records</h3>
         <div className="flex items-center gap-2">
+          {hasUnbilled && (
+            <Button size="sm" variant="outline" asChild>
+              <Link href={`/invoices/new?patient=${patientId}&billUnbilled=1`}>Create invoice from unbilled vaccines</Link>
+            </Button>
+          )}
           <Button size="sm" variant="outline" onClick={openBatchAdd}>
             <Plus className="w-4 h-4 mr-1" /> Add by Age Group
           </Button>
@@ -666,7 +675,7 @@ export function VaccinationsTab({ patientId }: { patientId: string }) {
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-border">
-                      {['Vaccine', 'Date', 'Batch', 'Expiry', 'Site', ''].map(h => (
+                      {['Vaccine', 'Date', 'Batch', 'Expiry', 'Site', 'Billing', ''].map(h => (
                         <th key={h} scope="col" className="px-4 py-2 text-left font-medium text-muted-foreground">{h}</th>
                       ))}
                     </tr>
@@ -691,6 +700,13 @@ export function VaccinationsTab({ patientId }: { patientId: string }) {
                         <td className="px-4 py-2 text-muted-foreground">{r.batch_number || '—'}</td>
                         <td className="px-4 py-2 text-muted-foreground">{r.expiry_date ? formatDate(r.expiry_date) : '—'}</td>
                         <td className="px-4 py-2 text-muted-foreground">{r.site || '—'}</td>
+                        <td className="px-4 py-2">
+                          {r.administered_by_third_party ? null : r.invoice_id ? (
+                            <Link href={`/invoices/${r.invoice_id}`} className="text-emerald-700 underline-offset-2 hover:underline">Billed</Link>
+                          ) : (
+                            <Badge variant="outline" className="text-xs px-1.5 py-0 text-amber-700 border-amber-300 bg-amber-50">Unbilled</Badge>
+                          )}
+                        </td>
                         <td className="px-4 py-2">
                           <div className="flex items-center gap-2">
                             <button onClick={() => onEdit(r)} className="text-muted-foreground hover:text-foreground transition-colors" title="Edit">

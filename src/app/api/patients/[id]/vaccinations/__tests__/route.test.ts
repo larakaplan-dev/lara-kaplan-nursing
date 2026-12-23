@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
-import { makeClient } from '@/test-helpers/supabase-mock'
+import { makeClient, makeChain } from '@/test-helpers/supabase-mock'
 
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn() }))
 vi.mock('@/lib/audit', () => ({ logAudit: vi.fn() }))
 
 import { createAdminClient } from '@/lib/supabase/admin'
 import { logAudit } from '@/lib/audit'
-import { POST, PUT, DELETE } from '../route'
+import { GET, POST, PUT, DELETE } from '../route'
 
 const PATIENT_ID  = '11111111-1111-4111-8111-111111111111'
 const RECORD_ID   = '22222222-2222-4222-8222-222222222222'
@@ -357,5 +357,43 @@ describe('DELETE /api/patients/[id]/vaccinations', () => {
     expect(res.status).toBe(409)
     expect((await res.json()).error).toMatch(/on an invoice/i)
     expect(logAudit).not.toHaveBeenCalled()
+  })
+})
+
+// ── GET: billing status per Vaccination ──────────────────────────────────────
+
+describe('GET /api/patients/[id]/vaccinations — billing status', () => {
+  const INVOICE_ID = '99999999-9999-4999-8999-999999999999'
+
+  function mockTables(tables: Record<string, { data: unknown; error: null }>) {
+    const from = vi.fn((table: string) => makeChain(tables[table] ?? { data: [], error: null }))
+    vi.mocked(createAdminClient).mockReturnValue({ from } as unknown as ReturnType<typeof createAdminClient>)
+    return from
+  }
+
+  const get = () => GET(req(`http://localhost/api/patients/${PATIENT_ID}/vaccinations`), params(PATIENT_ID))
+
+  it('reports the invoice each billed vaccination is on, and null for unbilled ones', async () => {
+    mockTables({
+      vaccination_records: { data: [{ id: 'billed' }, { id: 'unbilled' }], error: null },
+      invoice_vaccine_lines: { data: [{ vaccination_record_id: 'billed', invoice_id: INVOICE_ID }], error: null },
+    })
+
+    const { records } = await (await get()).json()
+
+    expect(records).toEqual([
+      { id: 'billed', invoice_id: INVOICE_ID },
+      { id: 'unbilled', invoice_id: null },
+    ])
+  })
+
+  it('skips the invoice lookup when the patient has no vaccinations', async () => {
+    const from = mockTables({ vaccination_records: { data: [], error: null } })
+
+    const res = await get()
+
+    expect(res.status).toBe(200)
+    expect((await res.json()).records).toEqual([])
+    expect(from).not.toHaveBeenCalledWith('invoice_vaccine_lines')
   })
 })

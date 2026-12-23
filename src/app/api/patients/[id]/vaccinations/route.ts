@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { logAudit } from '@/lib/audit'
 import {
+  getBillingInvoiceIds,
   listVaccinationRecords,
   createVaccinationRecord,
   recordPracticeVaccination,
@@ -61,7 +62,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 
   const { data, error } = await listVaccinationRecords(id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json({ records: data })
+
+  const records = (data ?? []) as { id: string }[]
+  const billedOn = await getBillingInvoiceIds(records.map(r => r.id))
+  return NextResponse.json({ records: records.map(r => ({ ...r, invoice_id: billedOn.get(r.id) ?? null })) })
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {

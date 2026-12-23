@@ -492,3 +492,58 @@ describe('VaccinationsTab — deleting a billed Vaccination', () => {
       expect(toast.error).toHaveBeenCalledWith('Vaccination is on an invoice and cannot be deleted'))
   })
 })
+
+describe('VaccinationsTab — billing status', () => {
+  const rec = (o: Record<string, unknown>) => ({
+    patient_id: PATIENT_ID, vaccine_id: null, age_group_label: '6 Weeks', administered_date: '2026-05-01',
+    batch_number: null, expiry_date: null, site: null, nappi_code: null, price_cents: null,
+    administered_by_third_party: false, third_party_notes: null, vaccine_lot_id: null, ocr_imported: false,
+    created_at: '2026-05-01T00:00:00Z', invoice_id: null, ...o,
+  })
+  const BILLED = rec({ id: 'r1', vaccine_name: 'DTaP', invoice_id: 'inv-1' })
+  const UNBILLED = rec({ id: 'r2', vaccine_name: 'Rotavirus' })
+  const THIRD_PARTY = rec({ id: 'r3', vaccine_name: 'Hexaxim', administered_by_third_party: true })
+
+  const rowOf = (name: string) => screen.getByText(name).closest('tr') as HTMLElement
+
+  it('links a billed vaccination to its invoice', async () => {
+    mockFetch({ records: [BILLED, UNBILLED] })
+    render(<VaccinationsTab patientId={PATIENT_ID} />, { wrapper: wrapper() })
+    await screen.findByText('DTaP')
+
+    expect(within(rowOf('DTaP')).getByRole('link', { name: /billed/i })).toHaveAttribute('href', '/invoices/inv-1')
+  })
+
+  it('marks an unbilled practice vaccination as unbilled', async () => {
+    mockFetch({ records: [BILLED, UNBILLED] })
+    render(<VaccinationsTab patientId={PATIENT_ID} />, { wrapper: wrapper() })
+    await screen.findByText('Rotavirus')
+
+    expect(within(rowOf('Rotavirus')).getByText('Unbilled')).toBeInTheDocument()
+  })
+
+  it('shows no billing status for a third-party administration', async () => {
+    mockFetch({ records: [THIRD_PARTY] })
+    render(<VaccinationsTab patientId={PATIENT_ID} />, { wrapper: wrapper() })
+    await screen.findByText('Hexaxim')
+
+    expect(within(rowOf('Hexaxim')).queryByText('Unbilled')).not.toBeInTheDocument()
+    expect(within(rowOf('Hexaxim')).queryByText(/^billed$/i)).not.toBeInTheDocument()
+  })
+
+  it('offers a one-click invoice for the unbilled vaccinations', async () => {
+    mockFetch({ records: [BILLED, UNBILLED] })
+    render(<VaccinationsTab patientId={PATIENT_ID} />, { wrapper: wrapper() })
+
+    const link = await screen.findByRole('link', { name: /create invoice from unbilled vaccines/i })
+    expect(link).toHaveAttribute('href', `/invoices/new?patient=${PATIENT_ID}&billUnbilled=1`)
+  })
+
+  it('hides the shortcut when nothing is unbilled', async () => {
+    mockFetch({ records: [BILLED, THIRD_PARTY] })
+    render(<VaccinationsTab patientId={PATIENT_ID} />, { wrapper: wrapper() })
+    await screen.findByText('DTaP')
+
+    expect(screen.queryByRole('link', { name: /create invoice from unbilled vaccines/i })).not.toBeInTheDocument()
+  })
+})
