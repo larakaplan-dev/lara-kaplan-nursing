@@ -164,6 +164,7 @@ export interface Invoice {
   id: string
   patient_id: string | null
   parent_id: string | null
+  appointment_id: string | null
   invoice_number: string
   invoice_date: string
   patient_name: string

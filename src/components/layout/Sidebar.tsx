@@ -13,6 +13,7 @@ import {
   X,
   LogOut,
   ShieldCheck,
+  CalendarDays,
   Settings,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -22,6 +23,7 @@ import { PRACTICE } from '@/lib/practiceConfig'
 const nav = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/patients', label: 'Patients', icon: Users },
+  { href: '/appointments', label: 'Appointments', icon: CalendarDays },
   { href: '/invoices', label: 'Invoices', icon: FileText },
   { href: '/ocr', label: 'Scan Form', icon: ScanLine },
   { href: '/audit-log', label: 'Audit Log', icon: ShieldCheck },

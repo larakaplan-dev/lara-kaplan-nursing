@@ -25,11 +25,12 @@ export function makeChain(result: MockResult) {
       reject?: (e: unknown) => unknown,
     ) => Promise.resolve(resolved).then(resolve, reject),
     single: vi.fn().mockResolvedValue(resolved),
+    maybeSingle: vi.fn().mockResolvedValue(resolved),
   }
 
   const methods = [
     'select', 'insert', 'update', 'delete', 'upsert',
-    'eq', 'neq', 'is', 'not', 'ilike', 'or', 'in',
+    'eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'is', 'not', 'ilike', 'or', 'in',
     'order', 'range', 'limit', 'filter', 'match',
   ]
   for (const m of methods) {

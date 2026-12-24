@@ -65,7 +65,8 @@ function formatDate(d: string | null | undefined) {
   try { return format(new Date(d), 'dd/MM/yyyy') } catch { return d }
 }
 
-export function InvoiceDocument({ data }: { data: InvoicePDFData }) {
+/** logoSrc: absolute file path or URL. Defaults to the browser origin (client-side rendering). */
+export function InvoiceDocument({ data, logoSrc }: { data: InvoicePDFData; logoSrc?: string }) {
   const patientCount = data.patientCount ?? 1
   const showLinePatient = patientCount > 1
   return (
@@ -78,7 +79,7 @@ export function InvoiceDocument({ data }: { data: InvoicePDFData }) {
             <Text style={s.practiceDetail}>Registered Nurse and Midwife</Text>
             <Text style={s.practiceDetail}>Practice No. {PRACTICE.number}</Text>
           </View>
-          <Image style={s.logo} src={`${typeof window !== 'undefined' ? window.location.origin : ''}/logo-cropped.png`} />
+          <Image style={s.logo} src={logoSrc ?? `${typeof window !== 'undefined' ? window.location.origin : ''}/logo-cropped.png`} />
         </View>
 
         {/* Invoice Info */}

@@ -185,3 +185,16 @@ describe('Invoice detail — editing', () => {
     expect(screen.queryByRole('link', { name: /edit/i })).not.toBeInTheDocument()
   })
 })
+
+describe('Invoice detail — emailing the parent', () => {
+  it('opens the email composer for the invoice parent and shows the sent history section', async () => {
+    const user = userEvent.setup()
+    mockApi({ ...baseInvoice, parent_id: '22222222-2222-4222-8222-222222222222' })
+    await renderPage()
+
+    expect(screen.getByRole('heading', { name: /sent emails/i })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /email parent/i }))
+
+    expect(await screen.findByRole('dialog', { name: /send email/i })).toBeInTheDocument()
+  })
+})

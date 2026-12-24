@@ -1,6 +1,6 @@
 'use client'
 
-import { use } from 'react'
+import { use, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -10,12 +10,14 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ChevronLeft, Pencil, FileText, Baby, ArchiveX, ArchiveRestore } from 'lucide-react'
+import { ChevronLeft, Pencil, FileText, Baby, ArchiveX, ArchiveRestore, Mail } from 'lucide-react'
 import { formatDate, ageLabel, weightDisplay } from '@/lib/utils'
 import type { Patient } from '@/types'
 import { GrowthTab } from '@/components/growth/GrowthTab'
 import { VaccinationsTab } from '@/components/vaccinations/VaccinationsTab'
 import { MilestonesTab } from '@/components/milestones/MilestonesTab'
+import { EmailComposerDialog } from '@/components/email/EmailComposerDialog'
+import { SentEmailHistory } from '@/components/email/SentEmailHistory'
 import { PatientInvoicesTab } from '@/components/invoices/PatientInvoicesTab'
 
 function InfoRow({ label, value }: { label: string; value: string | number | null | undefined }) {
@@ -31,6 +33,7 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
   const { id } = use(params)
   const router = useRouter()
   const queryClient = useQueryClient()
+  const [composing, setComposing] = useState(false)
 
   const { data, isLoading } = useQuery<{ patient: Patient }>({
     queryKey: ['patient', id],
@@ -108,6 +111,9 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
                 </Button>
                 <Button variant="outline" size="sm" asChild>
                   <Link href={`/patients/${id}/parent/edit`}><Pencil className="w-3.5 h-3.5 mr-1" />Edit Parent</Link>
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setComposing(true)}>
+                  <Mail className="w-3.5 h-3.5 mr-1" />Email Parent
                 </Button>
                 <Button size="sm" asChild>
                   <Link href={`/invoices/new?patient=${id}`}><FileText className="w-3.5 h-3.5 mr-1" />Invoice</Link>
@@ -208,6 +214,16 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
             </Card>
           </div>
 
+          {/* Sent emails */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xs uppercase tracking-wide text-muted-foreground">Sent Emails</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <SentEmailHistory parentId={patient.parent_id} />
+            </CardContent>
+          </Card>
+
           {/* Consent */}
           {(patient.consent_date || patient.consent_name) && (
             <Card>
@@ -243,6 +259,8 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
           <PatientInvoicesTab patientId={id} />
         </TabsContent>
       </Tabs>
+
+      <EmailComposerDialog open={composing} parentId={patient.parent_id} onClose={() => setComposing(false)} />
     </div>
   )
 }

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { TopBar } from '@/components/layout/TopBar'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { OutlookConnectionCard } from '@/components/admin/OutlookConnectionCard'
 import { Syringe, Stethoscope, Package } from 'lucide-react'
 
 export default function AdminPage() {
@@ -55,6 +56,7 @@ export default function AdminPage() {
             </CardContent>
           </Card>
         </Link>
+        <OutlookConnectionCard />
       </div>
     </div>
   )

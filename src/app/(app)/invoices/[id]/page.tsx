@@ -10,7 +10,9 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { PaymentMethodDialog } from '@/components/invoices/PaymentMethodDialog'
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, Mail } from 'lucide-react'
+import { EmailComposerDialog } from '@/components/email/EmailComposerDialog'
+import { SentEmailHistory } from '@/components/email/SentEmailHistory'
 import { formatZAR, formatDate } from '@/lib/utils'
 import { toast } from 'sonner'
 import type { Invoice, InvoicePDFData, PaymentMethod } from '@/types'
@@ -35,6 +37,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
 
   const invoice = data?.invoice
   const [choosingPaymentMethod, setChoosingPaymentMethod] = useState(false)
+  const [composing, setComposing] = useState(false)
 
   const updateStatus = async (status: string, paymentMethod?: PaymentMethod) => {
     const res = await fetch(`/api/invoices/${id}`, {
@@ -126,6 +129,11 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
               </Button>
             )}
             {pdfData && <PDFDownloadButton invoiceData={pdfData} />}
+            {invoice.parent_id && (
+              <Button variant="outline" size="sm" onClick={() => setComposing(true)}>
+                <Mail className="w-4 h-4 mr-1" />Email parent
+              </Button>
+            )}
             <Select value={invoice.status} onValueChange={handleStatusChange}>
               <SelectTrigger className="w-28 h-8 text-xs">
                 <SelectValue />
@@ -263,7 +271,21 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
             </p>
           </div>
         </div>
+
+        <div>
+          <h2 className="text-xs uppercase tracking-wide text-muted-foreground mb-2">Sent emails</h2>
+          <SentEmailHistory invoiceId={id} />
+        </div>
       </div>
+
+      {invoice.parent_id && (
+        <EmailComposerDialog
+          open={composing}
+          parentId={invoice.parent_id}
+          invoice={{ id, invoice_number: invoice.invoice_number, status: invoice.status, patient_name: invoice.patient_name }}
+          onClose={() => setComposing(false)}
+        />
+      )}
 
       <PaymentMethodDialog
         invoiceNumber={invoice.invoice_number}
