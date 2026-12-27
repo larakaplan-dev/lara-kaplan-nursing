@@ -111,7 +111,7 @@ describe('PATCH /api/parents/[id]', () => {
       params(VALID_ID),
     )
     expect(logAudit).toHaveBeenCalledWith(
-      expect.anything(), 'UPDATE', 'parents', VALID_ID, 'Jane Smith'
+      'UPDATE', 'parents', VALID_ID, 'Jane Smith'
     )
   })
 })
@@ -154,7 +154,7 @@ describe('DELETE /api/parents/[id]', () => {
       params(VALID_ID),
     )
     expect(logAudit).toHaveBeenCalledWith(
-      expect.anything(), 'DELETE', 'parents', VALID_ID, 'Jane Smith', undefined
+      'DELETE', 'parents', VALID_ID, 'Jane Smith', undefined
     )
   })
 })
@@ -198,7 +198,7 @@ describe('PUT /api/parents/[id]', () => {
       params(VALID_ID),
     )
     expect(logAudit).toHaveBeenCalledWith(
-      expect.anything(), 'RESTORE', 'parents', VALID_ID, 'Jane Smith'
+      'RESTORE', 'parents', VALID_ID, 'Jane Smith'
     )
   })
 })

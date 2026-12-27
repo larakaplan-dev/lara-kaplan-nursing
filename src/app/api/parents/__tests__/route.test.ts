@@ -139,7 +139,7 @@ describe('POST /api/parents', () => {
       body: JSON.stringify({ client_name: 'Jane Smith' }),
     }))
     expect(logAudit).toHaveBeenCalledWith(
-      expect.anything(), 'CREATE', 'parents',
+      'CREATE', 'parents',
       PARENT.id, 'Jane Smith'
     )
   })
