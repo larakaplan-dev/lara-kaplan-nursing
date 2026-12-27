@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { TopBar } from '@/components/layout/TopBar'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { OutlookConnectionCard } from '@/components/admin/OutlookConnectionCard'
-import { Syringe, Stethoscope, Package } from 'lucide-react'
+import { Syringe, Stethoscope, Package, FileText } from 'lucide-react'
 
 export default function AdminPage() {
   return (
@@ -52,6 +52,21 @@ export default function AdminPage() {
             <CardContent>
               <p className="text-xs text-muted-foreground">
                 Add, edit, or remove procedure codes and their tariff prices.
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
+        <Link href="/admin/email-templates">
+          <Card className="hover:border-primary/50 transition-colors cursor-pointer h-full">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <FileText className="w-4 h-4 text-muted-foreground" />
+                Email Templates
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-xs text-muted-foreground">
+                Edit the messages used for invoices, appointment confirmations and reminders.
               </p>
             </CardContent>
           </Card>

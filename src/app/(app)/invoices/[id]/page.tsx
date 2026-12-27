@@ -282,7 +282,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
         <EmailComposerDialog
           open={composing}
           parentId={invoice.parent_id}
-          invoice={{ id, invoice_number: invoice.invoice_number, status: invoice.status, patient_name: invoice.patient_name }}
+          invoice={{ id, invoice_number: invoice.invoice_number, status: invoice.status, patient_name: invoice.patient_name, grand_total_cents: invoice.grand_total_cents }}
           onClose={() => setComposing(false)}
         />
       )}

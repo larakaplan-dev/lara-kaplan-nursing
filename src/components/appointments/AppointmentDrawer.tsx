@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { APPOINTMENT_STATUSES, type AppointmentStatus } from '@/lib/db/appointments'
+import { EmailComposerDialog } from '@/components/email/EmailComposerDialog'
 import { formatZAR } from '@/lib/utils'
 import type { ProcedureCode } from '@/types'
 import type { AppointmentListItem } from './types'
@@ -27,6 +28,7 @@ export function AppointmentDrawer({ appointment, onClose }: { appointment: Appoi
   const qc = useQueryClient()
   const [receiptCode, setReceiptCode] = useState<ProcedureCode | null>(null)
   const [receiptOpen, setReceiptOpen] = useState(false)
+  const [composing, setComposing] = useState<'confirmation' | 'reminder' | null>(null)
 
   const { data: codes } = useQuery<{ codes: ProcedureCode[] }>({
     queryKey: ['procedure-codes'],
@@ -114,6 +116,19 @@ export function AppointmentDrawer({ appointment, onClose }: { appointment: Appoi
           </Button>
           <Button size="sm" onClick={() => setReceiptOpen(true)}>Quick Cash / Clinic Receipt</Button>
         </div>
+
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={() => setComposing('confirmation')}>Send Confirmation</Button>
+          <Button size="sm" variant="outline" onClick={() => setComposing('reminder')}>Send Reminder</Button>
+        </div>
+
+        <EmailComposerDialog
+          open={composing !== null}
+          parentId={a.parent_id}
+          appointment={{ id: a.id, starts_at: a.starts_at }}
+          preferredTemplateName={composing === 'reminder' ? 'Appointment reminder' : 'Appointment confirmation'}
+          onClose={() => setComposing(null)}
+        />
 
         {receiptOpen && (
           <div className="border-t pt-3 space-y-2">
