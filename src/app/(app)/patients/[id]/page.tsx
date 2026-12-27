@@ -34,6 +34,7 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
   const router = useRouter()
   const queryClient = useQueryClient()
   const [composing, setComposing] = useState(false)
+  const [disposalCutoff] = useState(() => Date.now() - 6 * 365.25 * 24 * 60 * 60 * 1000)
 
   const { data, isLoading } = useQuery<{ patient: Patient }>({
     queryKey: ['patient', id],
@@ -136,7 +137,7 @@ export default function PatientProfilePage({ params }: { params: Promise<{ id: s
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 mb-4">
           <strong>Archived</strong> on {formatDate(patient.deleted_at)}.
           Records are retained for 6 years per HPCSA requirements.
-          {new Date(patient.deleted_at) < new Date(Date.now() - 6 * 365.25 * 24 * 60 * 60 * 1000) && (
+          {new Date(patient.deleted_at).getTime() < disposalCutoff && (
             <span className="ml-2 font-semibold text-red-700">Ready for secure disposal.</span>
           )}
         </div>

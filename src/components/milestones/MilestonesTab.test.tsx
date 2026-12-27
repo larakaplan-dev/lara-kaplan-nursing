@@ -10,9 +10,9 @@ const DOB_5MO = new Date(Date.now() - 5 * 30.4375 * 24 * 60 * 60 * 1000).toISOSt
 
 function wrapper() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
-  )
+  return function Wrapper({ children }: { children: React.ReactNode }) {
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  }
 }
 
 beforeEach(() => {

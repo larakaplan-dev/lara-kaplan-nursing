@@ -30,7 +30,7 @@ const PARENT = {
   updated_at: '2026-01-01T00:00:00Z',
 }
 
-function req(url: string, init?: RequestInit) {
+function req(url: string, init?: ConstructorParameters<typeof NextRequest>[1]) {
   return new NextRequest(new URL(url, 'http://localhost'), init)
 }
 

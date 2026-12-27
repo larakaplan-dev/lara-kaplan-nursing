@@ -47,11 +47,11 @@ export function makeChain(result: MockResult) {
 export function makeClient(result: MockResult, rpcResult?: MockResult) {
   const chain = makeChain(result)
   const rpcChain = makeChain(rpcResult ?? result)
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return {
     from: vi.fn().mockReturnValue(chain),
     rpc: vi.fn().mockReturnValue(rpcChain),
     _chain: chain,
     _rpcChain: rpcChain,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } as any
 }

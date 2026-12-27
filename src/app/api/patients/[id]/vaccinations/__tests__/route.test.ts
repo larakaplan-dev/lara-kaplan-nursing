@@ -13,7 +13,7 @@ const PATIENT_ID  = '11111111-1111-4111-8111-111111111111'
 const RECORD_ID   = '22222222-2222-4222-8222-222222222222'
 const INVALID_ID  = 'not-a-uuid'
 
-function req(url: string, init?: RequestInit) {
+function req(url: string, init?: ConstructorParameters<typeof NextRequest>[1]) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return new NextRequest(new URL(url, 'http://localhost'), init as any)
 }

@@ -20,7 +20,7 @@ const PARENT = {
 const VALID_ID = '12345678-1234-4234-8678-123456789012'
 const INVALID_ID = 'not-a-uuid'
 
-function req(url: string, init?: RequestInit) {
+function req(url: string, init?: ConstructorParameters<typeof NextRequest>[1]) {
   return new NextRequest(new URL(url, 'http://localhost'), init)
 }
 
