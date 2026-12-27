@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { logAudit } from '@/lib/audit'
+import { pushAppointment } from '@/lib/calendarSync'
 import { APPOINTMENT_STATUSES, CONSULT_TYPES, updateAppointment } from '@/lib/db/appointments'
 
 const UUID = z.string().uuid()
@@ -30,5 +31,6 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
   }
 
   await logAudit('UPDATE', 'appointments', id, `${data.consult_type} · ${data.starts_at}`, parsed.data)
+  await pushAppointment(id)
   return NextResponse.json({ appointment: data })
 }

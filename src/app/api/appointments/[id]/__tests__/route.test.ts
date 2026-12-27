@@ -4,9 +4,11 @@ import { makeClient } from '@/test-helpers/supabase-mock'
 
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn() }))
 vi.mock('@/lib/audit', () => ({ logAudit: vi.fn() }))
+vi.mock('@/lib/calendarSync', () => ({ pushAppointment: vi.fn().mockResolvedValue({ synced: true }) }))
 
 import { createAdminClient } from '@/lib/supabase/admin'
 import { logAudit } from '@/lib/audit'
+import { pushAppointment } from '@/lib/calendarSync'
 import { PATCH } from '../route'
 
 const ID = '44444444-4444-4444-8444-444444444444'
@@ -35,6 +37,23 @@ describe('PATCH /api/appointments/[id]', () => {
     expect((await res.json()).appointment.status).toBe('completed')
     expect(client._chain.update).toHaveBeenCalledWith({ status: 'completed' })
     expect(logAudit).toHaveBeenCalledWith('UPDATE', 'appointments', ID, expect.any(String), { status: 'completed' })
+  })
+
+  it('pushes the change (including a cancellation) to Outlook', async () => {
+    vi.mocked(createAdminClient).mockReturnValue(makeClient({ data: { ...APPT, status: 'cancelled' }, error: null }))
+
+    await PATCH(patch({ status: 'cancelled' }), ctx(ID))
+
+    expect(pushAppointment).toHaveBeenCalledWith(ID)
+  })
+
+  it('still saves the change when Outlook sync fails', async () => {
+    vi.mocked(createAdminClient).mockReturnValue(makeClient({ data: APPT, error: null }))
+    vi.mocked(pushAppointment).mockResolvedValueOnce({ synced: false, reason: 'error' })
+
+    const res = await PATCH(patch({ status: 'completed' }), ctx(ID))
+
+    expect(res.status).toBe(200)
   })
 
   it('replaces the linked patients when patient_ids is given', async () => {

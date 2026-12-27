@@ -4,9 +4,11 @@ import { makeClient } from '@/test-helpers/supabase-mock'
 
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn() }))
 vi.mock('@/lib/audit', () => ({ logAudit: vi.fn() }))
+vi.mock('@/lib/calendarSync', () => ({ pushAppointment: vi.fn().mockResolvedValue({ synced: true }) }))
 
 import { createAdminClient } from '@/lib/supabase/admin'
 import { logAudit } from '@/lib/audit'
+import { pushAppointment } from '@/lib/calendarSync'
 import { GET, POST } from '../route'
 
 const PARENT_ID = '22222222-2222-4222-8222-222222222222'
@@ -43,6 +45,27 @@ describe('POST /api/appointments', () => {
     expect(res.status).toBe(201)
     expect((await res.json()).appointment.consult_type).toBe('Ante natal class')
     expect(logAudit).toHaveBeenCalledWith('CREATE', 'appointments', APPT.id, expect.any(String))
+  })
+})
+
+describe('POST /api/appointments — Outlook sync', () => {
+  const body = { parent_id: PARENT_ID, starts_at: APPT.starts_at, consult_type: 'Ante natal class', patient_ids: [] }
+
+  it('pushes the new appointment to Outlook', async () => {
+    vi.mocked(createAdminClient).mockReturnValue(makeClient({ data: APPT, error: null }))
+
+    await POST(post(body))
+
+    expect(pushAppointment).toHaveBeenCalledWith(APPT.id)
+  })
+
+  it('still creates the appointment when Outlook sync fails', async () => {
+    vi.mocked(createAdminClient).mockReturnValue(makeClient({ data: APPT, error: null }))
+    vi.mocked(pushAppointment).mockResolvedValueOnce({ synced: false, reason: 'reconnect_required' })
+
+    const res = await POST(post(body))
+
+    expect(res.status).toBe(201)
   })
 })
 

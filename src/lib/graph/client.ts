@@ -97,7 +97,7 @@ export async function sendMail(input: { to: string; subject: string; body: strin
 }
 
 export interface CalendarEventInput { subject: string; start: string; end: string; body?: string }
-export interface CalendarEvent { id: string; subject?: string; start?: { dateTime: string }; end?: { dateTime: string }; '@removed'?: unknown }
+export interface CalendarEvent { id: string; '@odata.etag'?: string; subject?: string; start?: { dateTime: string }; end?: { dateTime: string }; '@removed'?: unknown }
 
 const eventPayload = (e: Partial<CalendarEventInput>) => ({
   ...(e.subject !== undefined && { subject: e.subject }),

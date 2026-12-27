@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { logAudit } from '@/lib/audit'
+import { pushAppointment } from '@/lib/calendarSync'
 import { CONSULT_TYPES, createAppointment, listAppointments } from '@/lib/db/appointments'
 
 const CreateAppointmentSchema = z.object({
@@ -34,5 +35,6 @@ export async function POST(req: NextRequest) {
   if (error || !data) return NextResponse.json({ error: error?.message ?? 'Failed' }, { status: 500 })
 
   await logAudit('CREATE', 'appointments', data.id, `${data.consult_type} · ${data.starts_at}`)
+  await pushAppointment(data.id)
   return NextResponse.json({ appointment: data }, { status: 201 })
 }

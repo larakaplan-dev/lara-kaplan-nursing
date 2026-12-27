@@ -12,6 +12,8 @@ export interface CreateAppointmentInput {
   consult_type: ConsultType
   notes?: string | null
   patient_ids: string[]
+  /** Set when promoting an existing Outlook event, so it is linked rather than duplicated. */
+  external_event_id?: string
 }
 
 export async function createAppointment(input: CreateAppointmentInput) {
