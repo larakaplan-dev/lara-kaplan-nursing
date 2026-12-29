@@ -60,3 +60,17 @@
 - `staleTime: 0` for patient and invoice TanStack queries
 - All monetary values stored as integer cents (e.g. `price_cents`, `total_cents`); use `formatZAR()` from `src/lib/utils.ts` for display
 - Call `logAudit()` from `src/lib/audit.ts` on every mutation in API routes (CREATE, UPDATE, DELETE, RESTORE) — POPIA compliance requires a complete audit trail; mock it in tests with `vi.mock('@/lib/audit', () => ({ logAudit: vi.fn() }))`
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on `larakaplan-dev/lara-kaplan-nursing`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: the glossary is `GLOSSARY.md` at the repo root, ADRs go in `docs/adr/`. See `docs/agents/domain.md`.
