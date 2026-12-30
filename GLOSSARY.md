@@ -14,6 +14,22 @@ _Avoid_: Baby, child (a **Patient** is not necessarily either)
 The one person responsible for paying for a **Patient**'s care. Every **Patient** has exactly one **Parent**; a **Parent** can have many **Patients**.
 _Avoid_: Guardians (plural, per patient), mom, client
 
+### Appointments
+
+**Appointment**:
+One time slot the practice gives to one **Parent**, to see one or more of their **Patients**, whether planned ahead or a walk-in. Families seen at the same time each have their own **Appointment**.
+_Avoid_: Booking, visit, event
+
+**Clinic Visit**:
+A type of **Appointment**: a consultation at the clinic.
+
+**Consult**:
+A type of **Appointment**: a consultation somewhere other than the clinic, usually the family's home.
+_Avoid_: Using "consult" for any **Appointment** in general
+
+**No Charge**:
+A completed **Appointment** the practice has chosen not to bill for, so it needs no **Invoice**.
+
 ### Vaccine stock
 
 **Batch**:
@@ -35,7 +51,7 @@ A bill to one **Parent** for care given to one or more of their **Patients**, on
 _Avoid_: Family invoice (as a separate kind of invoice), patient's invoice
 
 **Invoice Line**:
-One charge on an **Invoice**, always for exactly one **Patient**. A single fee for a consult the family shared is one line, on one of those **Patients**.
+One charge on an **Invoice**, always for exactly one **Patient**. A single fee for an **Appointment** the family shared is one line, on one of those **Patients**.
 
 ### Invoice payment terms
 
