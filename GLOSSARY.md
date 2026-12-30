@@ -14,6 +14,20 @@ _Avoid_: Baby, child (a **Patient** is not necessarily either)
 The one person responsible for paying for a **Patient**'s care. Every **Patient** has exactly one **Parent**; a **Parent** can have many **Patients**.
 _Avoid_: Guardians (plural, per patient), mom, client
 
+### Vaccine stock
+
+**Batch**:
+Doses of one vaccine that share one batch number and one expiry date. A later delivery of the same batch adds to it.
+_Avoid_: Lot, delivery (one **Batch** can arrive in several deliveries)
+
+**Stock on Hand**:
+The number of doses of a **Batch**, or of a vaccine across its **Batches**, that the practice holds: the sum of its **Stock Movements**.
+_Avoid_: Inventory level, quantity
+
+**Stock Movement**:
+A permanent record of doses entering or leaving a **Batch**: received, given, wasted, expired or corrected. A mistake is put right by a further **Stock Movement**, never by changing an old one.
+_Avoid_: Transaction, adjustment
+
 ### Invoicing
 
 **Invoice**:
