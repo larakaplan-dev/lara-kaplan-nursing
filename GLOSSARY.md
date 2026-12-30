@@ -14,6 +14,15 @@ _Avoid_: Baby, child (a **Patient** is not necessarily either)
 The one person responsible for paying for a **Patient**'s care. Every **Patient** has exactly one **Parent**; a **Parent** can have many **Patients**.
 _Avoid_: Guardians (plural, per patient), mom, client
 
+### Invoicing
+
+**Invoice**:
+A bill to one **Parent** for care given to one or more of their **Patients**, on one or more dates.
+_Avoid_: Family invoice (as a separate kind of invoice), patient's invoice
+
+**Invoice Line**:
+One charge on an **Invoice**, always for exactly one **Patient**. A single fee for a consult the family shared is one line, on one of those **Patients**.
+
 ### Invoice payment terms
 
 **Invoice Total**:
