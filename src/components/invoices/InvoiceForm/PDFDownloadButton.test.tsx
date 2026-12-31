@@ -15,9 +15,11 @@ vi.mock('@react-pdf/renderer', () => ({
   StyleSheet: { create: (s: unknown) => s },
 }))
 
-vi.mock('@/lib/practiceConfig', () => ({
-  PRACTICE: { name: 'P', number: '1', address: 'A', clinic: 'C', phone: '0', email: 'e@e.com' },
-  BANKING: { accountName: 'A', bank: 'B', accountNumber: '1', branchCode: '2' },
+vi.mock('@/components/layout/PracticeConfigProvider', () => ({
+  usePracticeConfig: () => ({
+    practice: { number: '1', clinic: 'C', phone: '0', email: 'e@e.com' },
+    banking: { accountName: 'A', bank: 'B', accountNumber: '1', branchCode: '2' },
+  }),
 }))
 
 const baseData: InvoicePDFData = {

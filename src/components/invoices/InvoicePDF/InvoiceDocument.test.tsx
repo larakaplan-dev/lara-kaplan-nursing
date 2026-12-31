@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import React from 'react'
 import { InvoiceDocument } from './InvoiceDocument'
 import type { InvoicePDFData } from '@/types'
+import type { PracticeConfig } from '@/lib/practiceConfig'
 
 vi.mock('@react-pdf/renderer', () => ({
   Document: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -13,22 +14,10 @@ vi.mock('@react-pdf/renderer', () => ({
   StyleSheet: { create: (s: unknown) => s },
 }))
 
-vi.mock('@/lib/practiceConfig', () => ({
-  PRACTICE: {
-    name: 'Test Practice',
-    number: '1234',
-    address: '1 Test St',
-    clinic: 'Test Clinic',
-    phone: '000',
-    email: 'test@test.com',
-  },
-  BANKING: {
-    accountName: 'Test Account',
-    bank: 'Test Bank',
-    accountNumber: '1234',
-    branchCode: '5678',
-  },
-}))
+const config: PracticeConfig = {
+  practice: { number: '1234', clinic: 'Test Clinic', phone: '000', email: 'test@test.com' },
+  banking: { accountName: 'Test Account', bank: 'Test Bank', accountNumber: '987654', branchCode: '5678' },
+}
 
 const baseData: InvoicePDFData = {
   invoiceNumber: 'INV-001',
@@ -50,17 +39,32 @@ const baseData: InvoicePDFData = {
 
 describe('InvoiceDocument — PAID stamp', () => {
   it('does not show PAID stamp when isPaid is false', () => {
-    render(<InvoiceDocument data={{ ...baseData, isPaid: false, paidAt: null }} />)
+    render(<InvoiceDocument config={config} data={{ ...baseData, isPaid: false, paidAt: null }} />)
     expect(screen.queryByText('PAID')).not.toBeInTheDocument()
   })
 
   it('shows PAID stamp when isPaid is true', () => {
-    render(<InvoiceDocument data={{ ...baseData, isPaid: true, paidAt: '2026-03-20' }} />)
+    render(<InvoiceDocument config={config} data={{ ...baseData, isPaid: true, paidAt: '2026-03-20' }} />)
     expect(screen.getByText('PAID')).toBeInTheDocument()
   })
 
   it('shows formatted payment date on the stamp', () => {
-    render(<InvoiceDocument data={{ ...baseData, isPaid: true, paidAt: '2026-03-20' }} />)
+    render(<InvoiceDocument config={config} data={{ ...baseData, isPaid: true, paidAt: '2026-03-20' }} />)
     expect(screen.getByText('20/03/2026')).toBeInTheDocument()
+  })
+})
+
+describe('InvoiceDocument — practice and banking details', () => {
+  it('prints the configured banking details', () => {
+    render(<InvoiceDocument config={config} data={baseData} />)
+    for (const value of ['Test Account', 'Test Bank', '987654', '5678']) {
+      expect(screen.getByText(value)).toBeInTheDocument()
+    }
+  })
+
+  it('prints the practice number and contact details', () => {
+    render(<InvoiceDocument config={config} data={baseData} />)
+    expect(screen.getByText('Practice No. 1234')).toBeInTheDocument()
+    expect(screen.getByText('Test Clinic · 000 · test@test.com')).toBeInTheDocument()
   })
 })

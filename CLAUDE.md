@@ -13,10 +13,10 @@
 
 ## Environment
 - Copy `.env.example` to `.env.local`; all required vars are documented there
-- Practice and banking details are in `src/lib/practiceConfig.ts`, not env vars
+- Practice and banking details are server-only env vars (`PRACTICE_*`, `BANK_*`); never commit the values or prefix them with `NEXT_PUBLIC_`. All are required: the build fails if one is missing
 
 ## Key Files
-- `src/lib/practiceConfig.ts` — practice + banking constants (not env vars — intentional)
+- `src/lib/practiceConfig.ts` — reads practice + banking env vars on the server; client components use `usePracticeConfig()`
 - `src/app/api/ocr/route.ts` — OCR endpoint with rate limiting via audit_log (limit: 20/day)
 - `src/types/index.ts` — single source of truth for all domain types
 - `supabase/migrations/` — all schema + RLS migrations
@@ -60,3 +60,17 @@
 - `staleTime: 0` for patient and invoice TanStack queries
 - All monetary values stored as integer cents (e.g. `price_cents`, `total_cents`); use `formatZAR()` from `src/lib/utils.ts` for display
 - Call `logAudit()` from `src/lib/audit.ts` on every mutation in API routes (CREATE, UPDATE, DELETE, RESTORE) — POPIA compliance requires a complete audit trail; mock it in tests with `vi.mock('@/lib/audit', () => ({ logAudit: vi.fn() }))`
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on `larakaplan-dev/lara-kaplan-nursing`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: the glossary is `GLOSSARY.md` at the repo root, ADRs go in `docs/adr/`. See `docs/agents/domain.md`.

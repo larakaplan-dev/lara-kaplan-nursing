@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { supabase } from '@/lib/supabase/client'
-import { PRACTICE } from '@/lib/practiceConfig'
+import { usePracticeConfig } from '@/components/layout/PracticeConfigProvider'
 
 const nav = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -31,6 +31,7 @@ const nav = [
 export function Sidebar() {
   const pathname = usePathname()
   const router = useRouter()
+  const { practice } = usePracticeConfig()
   const [isOpen, setIsOpen] = useState(false)
 
   const handleSignOut = async () => {
@@ -114,7 +115,7 @@ export function Sidebar() {
 
         {/* Footer */}
         <div className="px-3 py-4 border-t border-white/10 space-y-3">
-          <p className="text-white/40 text-xs px-2">Practice No. {PRACTICE.number}</p>
+          <p className="text-white/40 text-xs px-2">Practice No. {practice.number}</p>
           <button
             onClick={handleSignOut}
             className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white transition-colors"

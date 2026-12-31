@@ -1,19 +1,32 @@
-// Central source of truth for practice and banking details.
-// Used in invoice PDF generation. Edit here to update all invoices.
-// Banking details intentionally not in env vars — this file is the config.
+// Practice and banking details, read from server-only env vars.
+// Never prefix these with NEXT_PUBLIC_: that would publish them in the JS bundle.
+// Client components get them from usePracticeConfig().
 
-export const PRACTICE = {
-  name: 'Lara Kaplan, Reg. Nurse & Midwife',
-  number: '0648949',
-  address: '96 William Road Norwood',
-  phone: '082 412 9135',
-  clinic: 'Norwood Clinic: 1545477',
-  email: 'nurselarak@outlook.com',
-} as const
+export interface PracticeConfig {
+  practice: { number: string; phone: string; clinic: string; email: string }
+  banking: { accountName: string; bank: string; accountNumber: string; branchCode: string }
+}
 
-export const BANKING = {
-  accountName: 'Lara Kaplan Nursing',
-  bank: 'FNB',
-  accountNumber: '62744358369',
-  branchCode: '250655',
-} as const
+function required(name: string): string {
+  const value = process.env[name]?.trim()
+  // Fail loudly: a blank value would put an invoice out with no way to pay it.
+  if (!value) throw new Error(`Missing required environment variable: ${name}`)
+  return value
+}
+
+export function getPracticeConfig(): PracticeConfig {
+  return {
+    practice: {
+      number: required('PRACTICE_NUMBER'),
+      phone: required('PRACTICE_PHONE'),
+      clinic: required('PRACTICE_CLINIC'),
+      email: required('PRACTICE_EMAIL'),
+    },
+    banking: {
+      accountName: required('BANK_ACCOUNT_NAME'),
+      bank: required('BANK_NAME'),
+      accountNumber: required('BANK_ACCOUNT_NUMBER'),
+      branchCode: required('BANK_BRANCH_CODE'),
+    },
+  }
+}
