@@ -1,7 +1,7 @@
 import { Document, Page, Text, View, StyleSheet, Image } from '@react-pdf/renderer'
 import { format } from 'date-fns'
 import type { InvoicePDFData } from '@/types'
-import { PRACTICE, BANKING } from '@/lib/practiceConfig'
+import type { PracticeConfig } from '@/lib/practiceConfig'
 
 const TEAL = '#0f4c5c'
 const TEAL_LIGHT = '#d0eaed'
@@ -65,7 +65,9 @@ function formatDate(d: string | null | undefined) {
   try { return format(new Date(d), 'dd/MM/yyyy') } catch { return d }
 }
 
-export function InvoiceDocument({ data }: { data: InvoicePDFData }) {
+// config is a prop, not a hook: React context does not reach inside react-pdf's renderer.
+export function InvoiceDocument({ data, config }: { data: InvoicePDFData; config: PracticeConfig }) {
+  const { practice, banking } = config
   return (
     <Document>
       <Page size="A4" style={s.page}>
@@ -74,7 +76,7 @@ export function InvoiceDocument({ data }: { data: InvoicePDFData }) {
           <View>
             <Text style={s.practiceName}>Lara Kaplan</Text>
             <Text style={s.practiceDetail}>Registered Nurse and Midwife</Text>
-            <Text style={s.practiceDetail}>Practice No. {PRACTICE.number}</Text>
+            <Text style={s.practiceDetail}>Practice No. {practice.number}</Text>
           </View>
           <Image style={s.logo} src={`${typeof window !== 'undefined' ? window.location.origin : ''}/logo-cropped.png`} />
         </View>
@@ -197,10 +199,10 @@ export function InvoiceDocument({ data }: { data: InvoicePDFData }) {
         {/* Banking */}
         <View style={s.bankingSection}>
           <Text style={s.bankingTitle}>Payment Details — EFT</Text>
-          <View style={s.bankRow}><Text style={s.bankLabel}>Account Name:</Text><Text style={s.bankValue}>{BANKING.accountName}</Text></View>
-          <View style={s.bankRow}><Text style={s.bankLabel}>Bank:</Text><Text style={s.bankValue}>{BANKING.bank}</Text></View>
-          <View style={s.bankRow}><Text style={s.bankLabel}>Account No.:</Text><Text style={s.bankValue}>{BANKING.accountNumber}</Text></View>
-          <View style={s.bankRow}><Text style={s.bankLabel}>Branch Code:</Text><Text style={s.bankValue}>{BANKING.branchCode}</Text></View>
+          <View style={s.bankRow}><Text style={s.bankLabel}>Account Name:</Text><Text style={s.bankValue}>{banking.accountName}</Text></View>
+          <View style={s.bankRow}><Text style={s.bankLabel}>Bank:</Text><Text style={s.bankValue}>{banking.bank}</Text></View>
+          <View style={s.bankRow}><Text style={s.bankLabel}>Account No.:</Text><Text style={s.bankValue}>{banking.accountNumber}</Text></View>
+          <View style={s.bankRow}><Text style={s.bankLabel}>Branch Code:</Text><Text style={s.bankValue}>{banking.branchCode}</Text></View>
           <View style={s.bankRow}><Text style={s.bankLabel}>Reference:</Text><Text style={s.bankValue}>{data.invoiceNumber} / {data.patientName}</Text></View>
         </View>
 
@@ -215,7 +217,7 @@ export function InvoiceDocument({ data }: { data: InvoicePDFData }) {
         {/* Footer */}
         <View style={s.footer} fixed>
           <Text style={s.footerText}>
-            {PRACTICE.clinic} · {PRACTICE.phone} · {PRACTICE.email}
+            {practice.clinic} · {practice.phone} · {practice.email}
           </Text>
         </View>
       </Page>
