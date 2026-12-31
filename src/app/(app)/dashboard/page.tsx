@@ -1,5 +1,7 @@
 'use client'
 
+import { Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { TopBar } from '@/components/layout/TopBar'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -7,6 +9,7 @@ import { Users, FileText, TrendingUp, Baby } from 'lucide-react'
 import { formatZAR, ageLabel } from '@/lib/utils'
 import Link from 'next/link'
 import { format, parseISO } from 'date-fns'
+import { DashboardPrototype } from './_prototype/DashboardPrototype'
 
 interface DashboardData {
   totalPatients: number
@@ -21,7 +24,18 @@ interface DashboardData {
   }>
 }
 
+// PROTOTYPE switch - remove with ./_prototype. /dashboard?variant=A shows it; /dashboard is unchanged.
 export default function DashboardPage() {
+  return <Suspense><DashboardSwitch /></Suspense>
+}
+
+function DashboardSwitch() {
+  const variant = useSearchParams().get('variant')
+  if (variant && process.env.NODE_ENV !== 'production') return <DashboardPrototype variant={variant} />
+  return <CurrentDashboard />
+}
+
+function CurrentDashboard() {
   const { data, isLoading } = useQuery<DashboardData>({
     queryKey: ['dashboard'],
     queryFn: () => fetch('/api/dashboard').then(r => r.json()),
