@@ -30,6 +30,14 @@ _Avoid_: Using "consult" for any **Appointment** in general
 **No Charge**:
 A completed **Appointment** the practice has chosen not to bill for, so it needs no **Invoice**.
 
+**Appointment Log**:
+The list of all **Appointments** in a period, with what was charged for each and whether it is **Paid**. It replaces the practice's tracking spreadsheet.
+_Avoid_: Consult log, tracker, "log" alone (the audit log is something else)
+
+**Outlook Event**:
+An entry in the practice's Outlook calendar. It either shows an **Appointment** or is something else, such as a personal commitment, which is never an **Appointment** unless Lara makes it one.
+_Avoid_: Using "event" for an **Appointment**
+
 ### Vaccine stock
 
 **Batch**:
@@ -53,6 +61,18 @@ _Avoid_: Family invoice (as a separate kind of invoice), patient's invoice
 **Invoice Line**:
 One charge on an **Invoice**, always for exactly one **Patient**. A single fee for an **Appointment** the family shared is one line, on one of those **Patients**.
 
+**Sent**:
+An invoice status: the practice has given the **Invoice** to the **Parent**, by email or any other way. It does not mean the **Parent** received it.
+_Avoid_: Delivered
+
+**Receipt**:
+The document showing that an **Invoice** is **Paid**. It is the same **Invoice**, not a separate record.
+
+### Email
+
+**Email Template**:
+The practice's standard wording for one kind of email to a **Parent**: invoice, receipt, payment reminder or **Appointment** details. Lara reviews and can change the filled-in email before it goes.
+
 ### Invoice payment terms
 
 **Invoice Total**:
@@ -68,3 +88,7 @@ The outstanding balance: equal to the **Invoice Total** while unpaid, and R 0.00
 **Paid**:
 An invoice status that is all-or-nothing. There is no partial payment.
 _Avoid_: Partially paid
+
+**Payment Method**:
+How a **Paid** **Invoice** was paid: EFT, cash or card. An **Invoice** has one **Payment Method**, never a mix.
+_Avoid_: "Paid at clinic" (says where, not how)
