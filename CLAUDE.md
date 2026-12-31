@@ -13,10 +13,10 @@
 
 ## Environment
 - Copy `.env.example` to `.env.local`; all required vars are documented there
-- Practice and banking details are in `src/lib/practiceConfig.ts`, not env vars
+- Practice and banking details are server-only env vars (`PRACTICE_*`, `BANK_*`); never commit the values or prefix them with `NEXT_PUBLIC_`. All are required: the build fails if one is missing
 
 ## Key Files
-- `src/lib/practiceConfig.ts` — practice + banking constants (not env vars — intentional)
+- `src/lib/practiceConfig.ts` — reads practice + banking env vars on the server; client components use `usePracticeConfig()`
 - `src/app/api/ocr/route.ts` — OCR endpoint with rate limiting via audit_log (limit: 20/day)
 - `src/types/index.ts` — single source of truth for all domain types
 - `supabase/migrations/` — all schema + RLS migrations

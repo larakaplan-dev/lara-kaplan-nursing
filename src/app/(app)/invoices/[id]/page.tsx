@@ -14,7 +14,7 @@ import { formatZAR, formatDate } from '@/lib/utils'
 import { toast } from 'sonner'
 import type { Invoice } from '@/types'
 import type { InvoicePDFData } from '@/types'
-import { BANKING } from '@/lib/practiceConfig'
+import { usePracticeConfig } from '@/components/layout/PracticeConfigProvider'
 
 const PDFDownloadButton = dynamic(() => import('@/components/invoices/InvoiceForm/PDFDownloadButton'), { ssr: false })
 
@@ -27,6 +27,7 @@ const statusColors: Record<string, string> = {
 export default function InvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const queryClient = useQueryClient()
+  const { banking } = usePracticeConfig()
 
   const { data, isLoading } = useQuery<{ invoice: Invoice }>({
     queryKey: ['invoice', id],
@@ -219,7 +220,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
               </>
             )}
             <p className="text-xs text-muted-foreground pt-1">
-              {BANKING.bank} · {BANKING.accountName} · {BANKING.accountNumber} · Branch {BANKING.branchCode}
+              {banking.bank} · {banking.accountName} · {banking.accountNumber} · Branch {banking.branchCode}
             </p>
           </div>
         </div>
